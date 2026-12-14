@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BOM Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="BOM Generator home"><span class="brand-mark">B</span> BOM Generator</a>
+      <span class="top-note">Production materials · Excel output</span>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">BOM WORKSPACE</p>
+      <h1>Generate a finished BOM.</h1>
+      <p class="lede">Add product details and the D&amp;E workbooks. Your formatted BOM downloads when processing is complete.</p>
+    </section>
+
+    {% if error %}
+    <div class="alert" role="alert">
+      <strong>{{ error }}</strong>
+      {% if details %}<pre>{{ details }}</pre>{% endif %}
+    </div>
+    {% endif %}
+
+    <form class="form-card" id="bom-form" action="{{ url_for('generate') }}" method="post" enctype="multipart/form-data">
+      {% if access_password_enabled %}<input type="hidden" name="access_password" value="{{ access_password }}">{% endif %}
+      <div class="section-heading"><span class="step">01</span><div><h2>Product details</h2><p>These values identify the finished product in the BOM.</p></div></div>
+      <div class="fields">
+        <label>Product name <span class="required">Required</span>
+          <input name="product_name" type="text" placeholder="e.g. Levor Dining Chair" maxlength="100" required value="{{ request.form.get('product_name', '') }}">
+        </label>
+        <label>SKU prefix <span class="required">Required</span>
+          <input name="sku" type="text" placeholder="e.g. WSBSTVANAYA" required value="{{ request.form.get('sku', '') }}">
+          <small>Wood and color suffixes are added by the generator.</small>
+        </label>
+        <label>Product type <span class="required">Required</span>
+          <input name="product_type" type="text" placeholder="e.g. Dining Chair" required value="{{ request.form.get('product_type', '') }}">
+        </label>
+        <label>Packaging type <span class="required">Required</span>
+          <select name="box_mode" id="box_mode" required>
+            <option value="single" {% if request.form.get('box_mode', 'single') == 'single' %}selected{% endif %}>Single box</option>
+            <option value="multi" {% if request.form.get('box_mode') == 'multi' %}selected{% endif %}>Multibox</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-heading"><span class="step">02</span><div><h2>D&amp;E workbooks</h2><p>Upload each applicable variant. At least one workbook is required.</p></div></div>
+      <div class="uploads">
+        {% for field, label in upload_fields.items() %}
+        <label class="upload" for="{{ field }}">
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <span class="upload-text"><strong>{{ label }}</strong><small>Excel workbook · .xlsx or .xls</small></span>
+          <span class="choose">Choose file</span>
+          <input id="{{ field }}" name="{{ field }}" type="file" accept=".xlsx,.xls" onchange="showFileName(this)">
+          <span class="file-name" aria-live="polite"></span>
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-heading"><span class="step">03</span><div><h2>Packaging BOM <span class="optional">Optional</span></h2><p>Add packaging components to Child BOM and package dimensions and weights to Summary.</p></div></div>
+      <div class="uploads package-upload">
+        <label class="upload" for="packaging_bom">
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <span class="upload-text"><strong>Packaging BOM workbook</strong><small>Excel workbook · .xlsx or .xls</small></span>
+          <span class="choose">Choose file</span>
+          <input id="packaging_bom" name="packaging_bom" type="file" accept=".xlsx,.xls" onchange="showFileName(this)">
+          <span class="file-name" aria-live="polite"></span>
+        </label>
+      </div>
+
+      <div class="multibox-upload" id="multibox-upload" {% if request.form.get('box_mode') != 'multi' %}hidden{% endif %}>
+        <div class="section-heading"><span class="step">04</span><div><h2>Packaging layout</h2><p>Required for multibox. Box groups are read from column D.</p></div></div>
+        <div class="uploads package-upload">
+          <label class="upload" for="packaging_layout">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <span class="upload-text"><strong>Packaging layout workbook</strong><small>Excel workbook · .xlsx or .xls</small></span>
+            <span class="choose">Choose file</span>
+            <input id="packaging_layout" name="packaging_layout" type="file" accept=".xlsx,.xls" onchange="showFileName(this)">
+            <span class="file-name" aria-live="polite"></span>
+          </label>
+        </div>
+      </div>
+
+      <footer class="form-footer">
+        <p><span class="lock">●</span> Files are used for this generation request only.</p>
+        <button type="submit">Generate BOM <span aria-hidden="true">→</span></button>
+      </footer>
+    </form>
+    <p class="footnote">Generation uses the uploaded workbooks, master template, and revised cutlist. No database connection is needed.</p>
+  </main>
+  <script>
+    function showFileName(input) {
+      const container = input.closest('.upload');
+      const label = container.querySelector('.file-name');
+      label.textContent = input.files.length ? input.files[0].name : '';
+      container.classList.toggle('has-file', input.files.length > 0);
+    }
+    const boxMode = document.getElementById('box_mode');
+    const layoutSection = document.getElementById('multibox-upload');
+    const layoutInput = document.getElementById('packaging_layout');
+    function updateBoxMode() {
+      const multi = boxMode.value === 'multi';
+      layoutSection.hidden = !multi;
+      layoutInput.required = multi;
+    }
+    boxMode.addEventListener('change', updateBoxMode);
+    updateBoxMode();
+  </script>
+</body>
+</html>

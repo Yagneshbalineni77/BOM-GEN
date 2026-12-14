@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · BOM Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar"><a class="brand" href="/"><span class="brand-mark">B</span> BOM Generator</a></header>
+    <section class="intro"><p class="eyebrow">PRIVATE WORKSPACE</p><h1>Sign in to continue.</h1><p class="lede">Enter the shared access password provided by your administrator.</p></section>
+    {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+    <form class="form-card login-card" action="{{ url_for('authorize') }}" method="post">
+      <label>Access password<input name="password" type="password" autocomplete="off" required autofocus></label>
+      <button type="submit">Continue <span aria-hidden="true">→</span></button>
+    </form>
+  </main>
+</body>
+</html>

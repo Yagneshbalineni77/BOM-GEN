@@ -1,0 +1,16 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.DS_Store
+*_Final_BOM.xlsx
+uploads/
+instance/
+*.xlsx
+!Master_BOM_Template.xlsx
+!MY Revised cutlist.xlsx
+!cutlist_master.xlsx
+*.xls
+bom_data*.sql
+database_dump*.sql
